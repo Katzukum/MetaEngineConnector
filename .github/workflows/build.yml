@@ -1,0 +1,50 @@
+name: Build MateEngine Remote Plugin (Windows)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate websocket-sharp presence
+        run: |
+          if (!(Test-Path libs\websocket-sharp.dll)) {
+            Write-Host "ERROR: libs/websocket-sharp.dll not found. Place websocket-sharp.dll in libs/ before running CI."
+            exit 1
+          }
+
+      - name: Setup NuGet (in case restore required)
+        uses: nuget/setup-nuget@v1
+
+      - name: Restore & build
+        shell: pwsh
+        run: |
+          dotnet --info
+          dotnet restore Plugin.csproj
+          dotnet build Plugin.csproj -c Release -v minimal
+
+      - name: Pack artifact (DLL)
+        shell: pwsh
+        run: |
+          $dll = "bin\Release\net48\MateEngineRemotePlugin.dll"
+          if (Test-Path $dll) {
+            Write-Host "Built: $dll"
+          } else {
+            Write-Host "Build failed or DLL not found at $dll"
+            Get-ChildItem -Recurse -Force bin | Select-Object FullName
+            exit 1
+          }
+
+      - name: Upload plugin DLL artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: mate-engine-remote-plugin
+          path: bin/Release/net48/MateEngineRemotePlugin.dll

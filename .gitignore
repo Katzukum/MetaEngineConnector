@@ -1,0 +1,25 @@
+# Unity
+[Ll]ibrary/
+[Tt]emp/
+obj/
+*.csproj
+*.unityproj
+*.sln
+*.userprefs
+*.pidb
+*.user
+*_Data/BuildPlayerData
+*.apk
+
+# Python
+__pycache__/
+*.pyc
+.env
+
+# Rust
+/target/
+
+# Misc
+.DS_Store
+.idea/
+.vscode/
